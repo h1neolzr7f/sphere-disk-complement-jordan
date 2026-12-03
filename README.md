@@ -43,7 +43,7 @@ Let $S^2 \subset \mathbb{R}^3$ be the unit 2-sphere, let $D_1, \dots, D_n \subse
 python3 scripts/01_verify_independent.py lean/mo-430056.lean reports/verification_report.json
 
 
-# 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
+# 2. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
 ```
 

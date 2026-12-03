@@ -1,0 +1,277 @@
+{
+  "generated_at_utc": "2026-12-03T05:37:17Z",
+  "problem_id": "mo-430056",
+  "lefttosolve_primary_audit": {
+    "upstream_commit_checked": "29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3",
+    "statement_exists_on_main": true,
+    "proof_merged_on_main": false,
+    "competing_pending_prs": {},
+    "pending_as_of": "2026-12-03T05:09:19.345Z"
+  },
+  "zenodo_records": [
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.5281/zenodo.24700206",
+      "title": "An analytic matching curve outside the class of full rational lemniscates",
+      "publication_date": "2026-12-01",
+      "creators": [
+        "He, Zixuan"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.5281/zenodo.17748965",
+      "title": "Data for The Zermelo Navigation Problem on the 2-Sphere of Revolution: An Optimal Control Perspective with Applications to Micromagnetism",
+      "publication_date": "2025-11-28",
+      "creators": [
+        "Bonnard, Bernard",
+        "Cots, Olivier",
+        "Privat, Yannick"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.5281/zenodo.6807834",
+      "title": "Bridging the Gap: Enhancing Digital Discoverability of Special Collections",
+      "publication_date": "2022-07-06",
+      "creators": [
+        "Barry, Adam",
+        "Barker, Andrew"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.13140/RG.2.2.11590.65603",
+      "title": "CRFS Living Labs innovation action deployment program and action plans",
+      "publication_date": "2023-09-24",
+      "creators": [
+        "Löytty, Tuula"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.13140/RG.2.2.18909.95203",
+      "title": "Generate the project system thinking framework - Systems Thinking Methodology",
+      "publication_date": "2021-06-30",
+      "creators": [
+        "Löytty, Tuula"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.13140/RG.2.2.19896.97287",
+      "title": "D7.5 Exploitable results and exploitation plans, edition 3, Annex A and B",
+      "publication_date": "2024-09-24",
+      "creators": [
+        "Löytty, Tuula"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.12688/openreseurope.23950.2",
+      "title": "Retrospective Analysis of Stakeholder Engagement Activities in a Horizon Europe Multi-Actor Project: Evidence from KijaniSpace",
+      "publication_date": "2026-08-21",
+      "creators": [
+        "Löytty, Tuula"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.5281/zenodo.20034395",
+      "title": "SciLib Mathlib Knowledge Graph (asserted-only RDF dump)",
+      "publication_date": "2026-05-05",
+      "creators": [
+        "Khalov, Andrey P.",
+        "Ataeva, Olga M.",
+        "Tuchkova, Natalia P."
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.5281/zenodo.24766710",
+      "title": "A zero-area metric Jordan curve with no finite-area isometric disk filling",
+      "publication_date": "2026-12-03",
+      "creators": [
+        "He, Zixuan"
+      ]
+    },
+    {
+      "query": "\"Jordan curve\" \"2-sphere\" \"open disks\" Lean",
+      "doi": "10.1038/scientificamerican04041885-7711asupp",
+      "title": "Simple Methods of Calculating Stresses in Girders",
+      "publication_date": "1885-04-04",
+      "creators": [
+        "Lean, Charles"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10349614",
+      "title": "Deteriorated brick wall",
+      "publication_date": "2020-01-02",
+      "creators": [
+        "MartaPilarska"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10323967",
+      "title": "Brick wall [Photogrammetry]",
+      "publication_date": "2021-04-08",
+      "creators": [
+        "JadDeeb"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10350704",
+      "title": "Old brick wall",
+      "publication_date": "2021-04-13",
+      "creators": [
+        "ZygomirFabricatiDiem"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10322440",
+      "title": "OId brick wall #WallScanChallenge",
+      "publication_date": "2019-06-30",
+      "creators": [
+        "artyomtarakanov"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10220370",
+      "title": "Aged Brick Wall with Normal Map Photogrammetry",
+      "publication_date": "2017-05-20",
+      "creators": [
+        "samhodge"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10365027",
+      "title": "Gothic Window in Brick Wall (1) Chrismas Gift",
+      "publication_date": "2021-12-24",
+      "creators": [
+        "parleur"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.10323883",
+      "title": "Gothic Window in Brick Wall (2) Chrismas Gift",
+      "publication_date": "2021-12-24",
+      "creators": [
+        "parleur"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.18065929",
+      "title": "Generalization of brick wall method in Kerr-Newman Black Hole for entropy calculation",
+      "publication_date": "2020-08-09",
+      "creators": [
+        "Chandra Prakash"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.4122/1.1000000916",
+      "title": "Wind-Driven Rain Impact on Historical Brick Wall Buildings",
+      "publication_date": "2008-06-15",
+      "creators": [
+        "Masaru Abuku",
+        "Hans Janssen",
+        "Staf Roels"
+      ]
+    },
+    {
+      "query": "\"brick-wall\" \"Jordan curve\" Lean",
+      "doi": "10.5281/zenodo.3977416",
+      "title": "Entropy Calculation using brick wall method in Kerr-Newman AdS Black Hole",
+      "publication_date": "2020-08-09",
+      "creators": [
+        "Chandra Prakash"
+      ]
+    }
+  ],
+  "arxiv_preprints": [
+    {
+      "query": "all:\"Jordan curve\" AND all:\"Lean 4\" AND all:\"sphere\"",
+      "id": "http://arxiv.org/abs/2609.26546v3",
+      "title": "Simple symmetric Venn diagrams with 17, 19 and 23 curves",
+      "published": "2026-09-22",
+      "authors": [
+        "Chris Dzoba"
+      ]
+    }
+  ],
+  "openalex_works": [
+    {
+      "title": "A genus-two spectral curve of the Riemann $Ξ$-function: Real Structure and Certified Arithmetic Separation of Periods",
+      "year": 2026,
+      "doi": "https://doi.org/10.48550/arxiv.2610.32694",
+      "authors": [
+        "Michel R. P. Planat"
+      ]
+    },
+    {
+      "title": "2-Regular Digraphs on Surfaces",
+      "year": 2018,
+      "doi": null,
+      "authors": [
+        "Stefan Hannie"
+      ]
+    },
+    {
+      "title": "The Borowiecki-Broere Generalized Total Coloring Conjecture for Planar Graphs",
+      "year": 2026,
+      "doi": "https://doi.org/10.48550/arxiv.2610.00091",
+      "authors": [
+        "James Alexander Schreib"
+      ]
+    },
+    {
+      "title": "Geometry, Tensors, and Quantum Gravity",
+      "year": 2026,
+      "doi": "https://doi.org/10.5281/zenodo.22290043",
+      "authors": [
+        "Reinaldo M. Silva-Filho"
+      ]
+    },
+    {
+      "title": "When does a tolerant B-rep define a solid? Existence, non-existence and uniqueness of realizations",
+      "year": 2026,
+      "doi": "https://doi.org/10.5281/zenodo.24203268",
+      "authors": [
+        "GUOQING ZHANG"
+      ]
+    },
+    {
+      "title": "Beyond the Spectrum: Functional Realizations of Matrices and Tensors (Volumes I–III)",
+      "year": 2026,
+      "doi": "https://doi.org/10.5281/zenodo.22644743",
+      "authors": [
+        "Reinaldo M. Silva-Filho"
+      ]
+    },
+    {
+      "title": "A proof of Bezdek's conjecture on section symmetry",
+      "year": 2026,
+      "doi": "https://doi.org/10.5281/zenodo.23316397",
+      "authors": [
+        "Aran S. Ziegler"
+      ]
+    },
+    {
+      "title": "Global zero distribution and pluripolar exceptional cones for complex linear differential equations",
+      "year": 2026,
+      "doi": "https://doi.org/10.48550/arxiv.2611.12670",
+      "authors": [
+        "Xingyu Li"
+      ]
+    }
+  ]
+}

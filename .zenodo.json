@@ -1,0 +1,69 @@
+{
+  "title": "A Formally Verified Elementary Proof of Jordan-Curve Separation for Complements of Open Disk Unions on the 2-Sphere",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-03",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    }
+  ],
+  "description": "<p>We present a completely elementary, formally verified proof in Lean 4 of the Jordan-curve separation criterion for the complement of a finite union of open topological disks on the 2-sphere S^2 (MathOverflow Question 430056): for points x, y outside U = union_{i=1}^n int(D_i), x and y lie in the same connected component of S^2 \\ U if and only if U contains no Jordan curve separating x and y.</p><p><strong>Generalization and elementary architecture:</strong> Our proof avoids Alexander duality, homology, and the full Jordan Curve Theorem, and in fact establishes the stronger theorem for any arbitrary open subset U of S^2. Combining Sura-Bura's theorem on the compact Hausdorff space U^c, stereographic projection from y onto C, a trivalent staggered 2x1 brick-wall boundary cycle extraction with odd left-ray crossing parity, piecewise-linear Jordan curve parameterization, and an elementary argument-sum winding number yields an explicit rectilinear separating Jordan curve inside U.</p><p><strong>Verification:</strong> The complete 2,042-line Lean 4 + Mathlib proof (OMA.solution, PR #185781) is kernel-verified with zero sorry, zero admit, zero axiom, and zero native_decide, accompanied by an independent stdlib-only Python verifier auditing all 16 local brick-wall vertex parity cases and replaying 6 spherical multi-disk configurations (3,470 spherical pullback points verified in U).</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "2-sphere",
+    "Jordan curve",
+    "planar separation",
+    "winding number",
+    "brick-wall tiling",
+    "general topology",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/h1neolzr7f/sphere-disk-complement-jordan",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mathoverflow.net/questions/430056",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Corresponding author: litangking (dinglitangking@gmail.com; GitHub: h1neolzr7f). MathOverflow Question 430056 posed by Leon Staresinic; Lean 4 statement OMA.S_mo_430056.main credited to Sudharsan Rajendiran in lefttosolve2/open-math-agents (proof submitted as PR #185781). Proof SHA-256: 8aecc5273c224a7d5714ef31306417a83f5acc7f2d1acc5a4f7a2fd2ab0fef9c."
+}

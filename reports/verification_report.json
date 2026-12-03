@@ -1,0 +1,217 @@
+{
+  "generated_at_utc": "2026-12-03T05:37:17Z",
+  "problem_id": "mo-430056",
+  "proof_sha256": "8aecc5273c224a7d5714ef31306417a83f5acc7f2d1acc5a4f7a2fd2ab0fef9c",
+  "statement_sha256": "2f821081537955132407309755e6d5bdc871a3a6da9ce4a6fced86ca64bbcf3c",
+  "static_hygiene": {
+    "proof_relpath": "lean/mo-430056.lean",
+    "statement_relpath": "lean/OMAStatements/S_mo_430056.lean",
+    "proof_sha256": "8aecc5273c224a7d5714ef31306417a83f5acc7f2d1acc5a4f7a2fd2ab0fef9c",
+    "statement_sha256": "2f821081537955132407309755e6d5bdc871a3a6da9ce4a6fced86ca64bbcf3c",
+    "lines": 2042,
+    "bytes": 106432,
+    "statement_lines": 54,
+    "statement_bytes": 2430,
+    "theorem_and_lemma_count": 6,
+    "definition_count": 7,
+    "instance_count": 1,
+    "theorems_and_lemmas": [
+      {
+        "kind": "lemma",
+        "name": "brick_wall_cycle_exists",
+        "line": 60
+      },
+      {
+        "kind": "lemma",
+        "name": "gridCycle_isJordanCurve",
+        "line": 849
+      },
+      {
+        "kind": "lemma",
+        "name": "gridCycle_winding_separates",
+        "line": 1212
+      },
+      {
+        "kind": "lemma",
+        "name": "fact_finrank_e3",
+        "line": 1748
+      },
+      {
+        "kind": "lemma",
+        "name": "exists_pos_dist_compact_closed",
+        "line": 1752
+      },
+      {
+        "kind": "theorem",
+        "name": "OMA.solution",
+        "line": 1791
+      }
+    ],
+    "definitions": [
+      {
+        "kind": "def",
+        "name": "gridToC",
+        "line": 8
+      },
+      {
+        "kind": "def",
+        "name": "gridAdj",
+        "line": 11
+      },
+      {
+        "kind": "def",
+        "name": "gridSegC",
+        "line": 16
+      },
+      {
+        "kind": "def",
+        "name": "nextIdx",
+        "line": 20
+      },
+      {
+        "kind": "def",
+        "name": "gridCycleTrace",
+        "line": 24
+      },
+      {
+        "kind": "def",
+        "name": "crossesLeftRay",
+        "line": 28
+      },
+      {
+        "kind": "def",
+        "name": "e2HomeoC",
+        "line": 1729
+      }
+    ],
+    "imports_statement_module": true,
+    "matches_target_signature": true,
+    "forbidden_token_hits": {},
+    "hygiene_passed": true
+  },
+  "local_brick_wall_parity_audit": {
+    "local_cases_checked": 16,
+    "all_deg_in_0_1_and_no_reversals": true,
+    "elapsed_sec": 9e-05
+  },
+  "computational_geometry_replay": {
+    "configurations_tested": 6,
+    "separated_configurations": 4,
+    "connected_configurations": 2,
+    "all_configurations_passed": true,
+    "max_stereographic_roundtrip_error": 3.9448084808579573e-16,
+    "results": [
+      {
+        "name": "equatorial_4cap_belt",
+        "description": "4 overlapping open spherical caps along the equator separating N and S poles",
+        "num_disks": 4,
+        "expected_same_component": false,
+        "observed_same_component": false,
+        "sampled_complement_points": 650,
+        "witness_type": "separating_jordan_curve_in_U",
+        "K1_samples": 325,
+        "K2_samples": 325,
+        "planar_separation_delta": 3.189894,
+        "affine_scale_c": 3.6881,
+        "bricks_count": 41,
+        "boundary_vertices": 54,
+        "boundary_cycles": 1,
+        "total_left_ray_crossings": 1,
+        "selected_cycle_length": 54,
+        "selected_cycle_crossings": 1,
+        "winding_at_x": 1,
+        "winding_at_y_far": 0,
+        "sphere_pullback_points_verified_in_U": 270
+      },
+      {
+        "name": "tilted_6cap_ring",
+        "description": "6 overlapping open spherical caps on a 35-deg tilted great circle",
+        "num_disks": 6,
+        "expected_same_component": false,
+        "observed_same_component": false,
+        "sampled_complement_points": 824,
+        "witness_type": "separating_jordan_curve_in_U",
+        "K1_samples": 412,
+        "K2_samples": 412,
+        "planar_separation_delta": 1.912979,
+        "affine_scale_c": 6.1499,
+        "bricks_count": 130,
+        "boundary_vertices": 88,
+        "boundary_cycles": 1,
+        "total_left_ray_crossings": 1,
+        "selected_cycle_length": 88,
+        "selected_cycle_crossings": 1,
+        "winding_at_x": 1,
+        "winding_at_y_far": 0,
+        "sphere_pullback_points_verified_in_U": 440
+      },
+      {
+        "name": "nested_double_ring_10caps",
+        "description": "Two concentric belts (5 northern + 5 southern caps) with an equatorial island in U^c",
+        "num_disks": 10,
+        "expected_same_component": false,
+        "observed_same_component": false,
+        "sampled_complement_points": 556,
+        "witness_type": "separating_jordan_curve_in_U",
+        "K1_samples": 159,
+        "K2_samples": 397,
+        "planar_separation_delta": 0.800196,
+        "affine_scale_c": 14.7023,
+        "bricks_count": 110,
+        "boundary_vertices": 86,
+        "boundary_cycles": 1,
+        "total_left_ray_crossings": 1,
+        "selected_cycle_length": 86,
+        "selected_cycle_crossings": 1,
+        "winding_at_x": 1,
+        "winding_at_y_far": 0,
+        "sphere_pullback_points_verified_in_U": 430
+      },
+      {
+        "name": "three_component_middle_to_north",
+        "description": "Same two-belt 10-cap union testing separation between equatorial island and North Pole",
+        "num_disks": 10,
+        "expected_same_component": false,
+        "observed_same_component": false,
+        "sampled_complement_points": 556,
+        "witness_type": "separating_jordan_curve_in_U",
+        "K1_samples": 239,
+        "K2_samples": 317,
+        "planar_separation_delta": 0.800196,
+        "affine_scale_c": 14.7023,
+        "bricks_count": 1926,
+        "boundary_vertices": 702,
+        "boundary_cycles": 2,
+        "total_left_ray_crossings": 1,
+        "selected_cycle_length": 466,
+        "selected_cycle_crossings": 1,
+        "winding_at_x": 1,
+        "winding_at_y_far": 0,
+        "sphere_pullback_points_verified_in_U": 2330
+      },
+      {
+        "name": "broken_ring_3caps_gap",
+        "description": "3 equatorial caps leaving an open corridor connecting N and S poles in U^c",
+        "num_disks": 3,
+        "expected_same_component": true,
+        "observed_same_component": true,
+        "sampled_complement_points": 1103,
+        "witness_type": "connecting_path_in_U_compl",
+        "path_vertices": 29
+      },
+      {
+        "name": "two_disjoint_caps",
+        "description": "2 disjoint open caps on opposite flanks; complement U^c is connected",
+        "num_disks": 2,
+        "expected_same_component": true,
+        "observed_same_component": true,
+        "sampled_complement_points": 1320,
+        "witness_type": "connecting_path_in_U_compl",
+        "path_vertices": 29
+      }
+    ],
+    "elapsed_sec": 2.7186
+  },
+  "total_elapsed_sec": 2.7798,
+  "all_checks_passed": true
+}

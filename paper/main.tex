@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.92in,bottom=0.92in,left=1in,right=1in]{geometry}
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,parsep=0pt,topsep=3.5pt}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,patterns,decorations.markings}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+\urlstyle{tt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Sbb}{\mathbb{S}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\Arg}{\operatorname{arg}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\trace}{\operatorname{trace}}
+\newcommand{\code}[1]{\texttt{\small\nolinkurl{#1}}}
+\newcommand{\orcidicon}[1]{\href{https://orcid.org/#1}{\,\tikz[baseline=-0.55ex]\node[circle,fill={rgb,255:red,166;green,206;blue,57},inner sep=0.7pt,text=white,font=\sffamily\bfseries\tiny]{iD};}}
+\AtBeginDocument{\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}}
+
+\title{\textbf{A Formally Verified Elementary Proof of\\ Jordan-Curve Separation for Complements of\\ Open Disk Unions on the $2$-Sphere}}
+
+\author{
+  \textbf{litangking}\orcidicon{0009-0004-8721-354X}\thanks{Corresponding author: \href{mailto:dinglitangking@gmail.com}{\code{dinglitangking@gmail.com}} (GitHub: \href{https://github.com/h1neolzr7f}{\code{h1neolzr7f}}).},
+  \textbf{yv bian}\orcidicon{0009-0002-6149-1264},
+  \textbf{hanhai bei}\orcidicon{0009-0002-3372-995X},
+  \textbf{freeman}\orcidicon{0009-0004-0913-7297},\\[3pt]
+  \textbf{12gg}\orcidicon{0009-0001-2046-7703},
+  \textbf{YAN SANG}\orcidicon{0009-0001-8935-8572},
+  and \textbf{JKLORI}\orcidicon{0009-0003-8860-3972}
+  \\[6pt]
+  \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})\\[2pt]
+  \small \href{https://github.com/h1neolzr7f/sphere-disk-complement-jordan}{\code{github.com/h1neolzr7f/sphere-disk-complement-jordan}}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a completely elementary, machine-checked proof in Lean~4 of the Jordan-curve separation criterion for the complement of a finite union of open topological disks on the $2$-sphere $S^2$, resolving MathOverflow Question~430056. Specifically, if $D_1, \dots, D_n \subset S^2$ are closed topological disks, $U = \bigcup_{i=1}^n \Int(D_i)$, and $x, y \in S^2 \setminus U$, then $x$ and $y$ lie in the same connected component of $S^2 \setminus U$ if and only if $U$ contains no Jordan curve separating $x$ and $y$. Remarkably, our proof avoids Alexander duality, homology, and the full Jordan Curve Theorem, and establishes the strictly stronger separation theorem for \emph{any} open subset $U \subseteq S^2$. After splitting the compact Hausdorff complement $U^c$ via \v{S}ura-Bura's theorem and projecting $S^2 \setminus \{y\} \simeq \C$ stereographically, we construct an explicit rectilinear separating Jordan curve using a staggered $2 \times 1$ brick-wall tiling of $\R^2$. Because every lattice vertex of the staggered tiling has degree~$3$, the directed boundary of a finite brick neighborhood decomposes into vertex-disjoint simple cycles; odd left-ray crossing parity selects a cycle $L \subset U$ whose piecewise-linear parameterization is a Jordan curve and whose elementary argument-sum winding number separates $x$ from $y$. The complete $2{,}042$-line Lean~4.33.1 proof (\code{OMA.solution}, $106{,}432$ bytes) contains zero \code{sorry}, \code{admit}, \code{axiom}, or \code{native_decide}, and is independently audited by a stdlib-only Python verifier across all $16$ local brick-wall parity cases and $6$ spherical multi-disk configurations ($3{,}470$ spherical pullback points verified inside~$U$).
+\end{abstract}
+
+\noindent\textbf{Keywords:} $2$-Sphere; Jordan curve; Planar separation; Staggered brick-wall tiling; Winding number; General topology; Formal verification; Lean~4.\\
+\noindent\textbf{MSC 2020:} 54F55 (Primary); 54D05, 57M99, 68V15, 68V20 (Secondary).
+
+\section{Introduction}
+\label{sec:intro}
+
+Planar and spherical separation theorems lie at the historical core of point-set and low-dimensional topology. From Janiszewski's foundational analysis of plane cuts~\cite{janiszewski1913coupures} through Newman's grating-chain framework~\cite{newman1951elements} and Kuratowski's treatise on continua~\cite{kuratowski1968topology2}, a recurring theme is the interplay between connectivity of a closed subset $K \subset S^2$ and the existence of simple closed curves in its open complement $U = S^2 \setminus K$ separating points of $K$. In MathOverflow Question~430056~\cite{mo430056}, Leon Staresinic asked for a rigorous proof of the following intuitive equivalence: given a finite family of closed topological disks $D_1, \dots, D_n$ in a topological $2$-sphere $X$ and $U = \bigcup_{i=1}^n \Int(D_i)$, two points $x, y \in X \setminus U$ belong to the same connected component of $X \setminus U$ if and only if $U$ contains no Jordan curve separating $x$ and $y$.
+
+While algebraic topology (notably Alexander duality and \v{C}ech cohomology) illuminates the global duality between $U$ and $X \setminus U$, formalizing general homology or the full Jordan Curve Theorem from scratch is famously intricate, as emphasized by Tverberg's polygonal proof~\cite{tverberg1980jordan} and Hales's landmark study of formalizing the Jordan Curve Theorem~\cite{hales2007jordan}. In Lean~4~\cite{moura2021lean4} and Mathlib~\cite{mathlib2020lean}, the problem was formalized as \code{OMA.S_mo_430056.main} (credited to Sudharsan Rajendiran in \code{lefttosolve2/open-math-agents}).
+
+\begin{definition}[Formal Setting on $S^2$]
+\label{def:setting}
+Let $S^2 = \{p \in \R^3 : \|p\|_2 = 1\}$ (\code{S2}) be the unit $2$-sphere and $B^2 = \{u \in \R^2 : \|u\|_2 \le 1\}$ (\code{Disk}) the closed unit disk.
+\begin{enumerate}
+  \item A subset $D \subseteq S^2$ is a \emph{closed topological disk} (\code{IsClosedDisk}) if $D = \operatorname{range}(f)$ for a continuous injective map $f : B^2 \to S^2$.
+  \item A subset $C \subseteq S^2$ is a \emph{Jordan curve} (\code{IsJordanCurve}) if $C = \operatorname{range}(\gamma)$ for a continuous injective map $\gamma : \Sbb^1 \to S^2$, where $\Sbb^1 = \{z \in \C : |z| = 1\}$ (\code{Circle}).
+  \item A subset $C \subseteq S^2$ \emph{separates} $x, y \in S^2$ (\code{Separates}) if $x \notin C$, $y \notin C$, and $x, y$ lie in distinct connected components of $S^2 \setminus C$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Main Theorem, \code{OMA.solution}]
+\label{thm:main}
+Let $D_1, \dots, D_n \subseteq S^2$ be closed topological disks and let $U = \bigcup_{i=1}^n \Int(D_i)$. For any $x, y \in S^2 \setminus U$, the following are equivalent:
+\begin{enumerate}
+  \item[\emph{(a)}] $x$ and $y$ lie in the same connected component of $S^2 \setminus U$;
+  \item[\emph{(b)}] there is no Jordan curve $C \subseteq U$ separating $x$ and $y$.
+\end{enumerate}
+\end{theorem}
+
+A striking feature of our formally verified proof is that the closed-disk hypothesis on $D_1, \dots, D_n$ is never invoked beyond the fact that $U = \bigcup_{i=1}^n \Int(D_i)$ is an open subset of $S^2$. Indeed, our proof establishes the following strictly stronger result.
+
+\begin{theorem}[General Open-Set Separation on $S^2$]
+\label{thm:general}
+Let $U \subseteq S^2$ be \emph{any} open subset, and let $x, y \in S^2 \setminus U$. Then $x$ and $y$ lie in the same connected component of $S^2 \setminus U$ if and only if $U$ contains no Jordan curve separating $x$ and $y$. Moreover, whenever $x$ and $y$ lie in distinct components of $S^2 \setminus U$, $U$ contains a Jordan curve $C$ obtained as the stereographic pullback of a simple rectilinear polygon on a rescaled integer grid in $\C$.
+\end{theorem}
+
+\paragraph{Proof Architecture and Contributions.}
+Instead of appealing to algebraic topology or the general Jordan Curve Theorem, our proof combines four completely elementary ingredients that compose cleanly in Lean~4:
+\begin{enumerate}
+  \item \textbf{Compact--closed reduction via \v{S}ura-Bura and stereographic projection (Section~\ref{sec:reduction}):} Since $U^c$ is compact Hausdorff, any two points in distinct components of $U^c$ are separated by a clopen partition $U^c = K_1 \sqcup K_2$. Stereographic projection from $y \in K_2$ sends $K_1$ to a compact set and $K_2 \setminus \{y\}$ to a disjoint closed set in $\C$, which we rescale so $\dist(F_1, F_2) \ge 10$ and $z_0 = 1 + \tfrac{1}{2}i \in F_1$.
+  \item \textbf{Staggered $2 \times 1$ brick-wall boundary cycle (Section~\ref{sec:brickwall}):} Tiling $\R^2$ by staggered $2 \times 1$ bricks ensures every lattice vertex has degree~$3$, eliminating the $4$-valent crossing ambiguities of standard square grids. The oriented boundary $\partial S$ of a finite brick neighborhood $S$ of $F_1$ is a bijection on its vertex set, stays strictly disjoint from $F_1 \cup F_2$, and decomposes into simple grid cycles of length $\ge 3$, at least one of which crosses the left horizontal ray $R_- = \{(t, \tfrac{1}{2}) : t < 1\}$ an odd number of times (\code{brick_wall_cycle_exists}).
+  \item \textbf{Piecewise-linear Jordan embedding (Section~\ref{sec:jordan}):} Lifting a clamped piecewise-linear traversal of the cycle to \code{AddCircle} yields an explicit continuous injection $\gamma_{\C} : \Sbb^1 \to \C$ whose image is the cycle trace (\code{gridCycle_isJordanCurve}).
+  \item \textbf{Argument-sum winding number separation (Section~\ref{sec:winding}):} Summing principal arguments of edge ratios along the cycle produces an integer-valued locally constant function $w : \C \setminus \trace(L) \to \Z$ that vanishes outside a large ball and satisfies $w(z_0) \equiv 1 \pmod 2$ (\code{gridCycle_winding_separates}). Pulling $w$ back to $S^2$ and setting $W_{S^2}(y) = 0$ gives a continuous $\Z$-valued witness separating $x$ and $y$ in $S^2 \setminus C$.
+\end{enumerate}
+
+\section{Reduction to Compact--Closed Separation in $\C$}
+\label{sec:reduction}
+
+We first dispose of the forward implication of Theorem~\ref{thm:general} and then reduce the converse to a planar separation problem.
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}, $(\Rightarrow)$]
+Suppose $x$ and $y$ lie in the same connected component of $U^c$, and assume for contradiction that a Jordan curve $C \subseteq U$ separates $x$ and $y$. Then $U^c \subseteq C^c$. Because the connected component $K = \operatorname{cc}_{U^c}(x)$ of $x$ in $U^c$ is a connected subset of $C^c$ containing $x$, it is contained in $\operatorname{cc}_{C^c}(x)$. Since $y \in \operatorname{cc}_{U^c}(y) = \operatorname{cc}_{U^c}(x)$, we obtain $y \in \operatorname{cc}_{C^c}(x)$, hence $\operatorname{cc}_{C^c}(x) = \operatorname{cc}_{C^c}(y)$, contradicting that $C$ separates $x$ and $y$.
+\end{proof}
+
+For the converse $(\Leftarrow)$, assume $x, y \in U^c$ lie in distinct connected components of $U^c$. Because $U \subseteq S^2$ is open, $U^c$ is a closed subset of the compact Hausdorff space $S^2$, hence $U^c$ is itself a compact Hausdorff space. By \v{S}ura-Bura's theorem (see Engelking~\cite[Theorem~6.1.23]{engelking1989general}, formalized in Mathlib as \code{connectedComponent_eq_iInter_isClopen}), in any compact Hausdorff space the connected component of a point coincides with its quasicomponent (the intersection of all clopen neighborhoods). Thus there exists a clopen subset $S \subseteq U^c$ with $x \in S$ and $y \notin S$. Setting $K_1 = S$ and $K_2 = U^c \setminus S$ (viewed as subsets of $S^2$), we obtain disjoint closed (hence compact) subsets of $S^2$ satisfying
+\[
+  K_1 \cup K_2 = U^c, \qquad K_1 \cap K_2 = \emptyset, \qquad x \in K_1, \qquad y \in K_2.
+\]
+In particular $x \neq y$ and $K_1 \subseteq S^2 \setminus \{y\}$.
+
+Identify $\R^2$ homeomorphically with $\C$ via \code{e2HomeoC} ($(u_0, u_1) \mapsto u_0 + u_1 i$). Using Mathlib's stereographic projection \texttt{\small stereographic' 2 y} from the pole $y \in S^2$ (using $\dim_{\R} \R^3 = 2 + 1$, \code{fact_finrank_e3}), we obtain continuous inverse maps
+\[
+  \varphi : S^2 \setminus \{y\} \longrightarrow \C, \qquad \varphi^{-1} : \C \longrightarrow S^2 \setminus \{y\},
+\]
+with $\varphi^{-1}(\varphi(p)) = p$ for all $p \neq y$ and $\varphi(\varphi^{-1}(z)) = z$ for all $z \in \C$. Define
+\[
+  F_1' = \varphi(K_1) \subseteq \C, \qquad F_2' = (\varphi^{-1})^{-1}(K_2) = \varphi(K_2 \setminus \{y\}) \subseteq \C.
+\]
+Since $K_1 \subseteq S^2 \setminus \{y\}$ is compact and $\varphi$ is continuous on $S^2 \setminus \{y\}$, $F_1'$ is compact. Since $K_2$ is closed in $S^2$ and $\varphi^{-1}$ is continuous on $\C$, $F_2'$ is closed in $\C$. Moreover, $F_1' \cap F_2' = \emptyset$ because $K_1 \cap K_2 = \emptyset$.
+
+\begin{lemma}[Positive Separation, \code{exists_pos_dist_compact_closed}]
+\label{lem:posdist}
+If $F_1' \subseteq \C$ is compact, $F_2' \subseteq \C$ is closed, and $F_1' \cap F_2' = \emptyset$, then there exists $\delta > 0$ such that $\|p - q\| \ge \delta$ for all $p \in F_1'$ and $q \in F_2'$.
+\end{lemma}
+
+\begin{proof}
+If $F_1' = \emptyset$, take $\delta = 1$. Otherwise, for each $p \in F_1' \subseteq (F_2')^c$, openness of $(F_2')^c$ yields $r_p > 0$ with $B(p, 2 r_p) \subseteq (F_2')^c$. Compactness of $F_1'$ produces a finite subcover $\{B(p_j, r_{p_j})\}_{j=1}^m$, and setting $\delta = \min_{1 \le j \le m} r_{p_j} > 0$ gives $\|p - q\| \ge \delta$ for every $p \in F_1'$, $q \in F_2'$ by the triangle inequality.
+\end{proof}
+
+Applying Lemma~\ref{lem:posdist} yields $\delta > 0$. Define $c = 10 / \delta > 0$, $z_0 = 1 + \tfrac{1}{2}i$, and the affine homeomorphism $\psi : \C \xrightarrow{\sim} \C$ by
+\[
+  \psi(z) = c \bigl(z - \varphi(x)\bigr) + z_0.
+\]
+Setting $F_1 = \psi(F_1')$ and $F_2 = \psi(F_2')$, we obtain:
+\begin{enumerate}
+  \item $F_1 \subseteq \C$ is compact with $z_0 = \psi(\varphi(x)) \in F_1$;
+  \item $F_2 \subseteq \C$ is closed;
+  \item $\|p - q\| \ge c \delta = 10$ for all $p \in F_1$ and $q \in F_2$.
+\end{enumerate}
+
+\section{The Staggered $2 \times 1$ Brick-Wall Boundary Cycle}
+\label{sec:brickwall}
+
+A well-known obstacle when extracting a simple boundary cycle from a subset of squares in $\Z^2$ is the $4$-valent vertex ambiguity: when two diagonally opposite squares belong to a set $S$ and the other two do not, four boundary edges meet at a single lattice vertex, requiring an ad hoc tie-breaking convention to avoid self-intersections. We eliminate this obstruction completely by tiling $\R^2 \cong \C$ with \emph{staggered $2 \times 1$ bricks}, so that every lattice vertex has degree~$3$ in the brick-wall graph.
+
+\begin{definition}[Grid Cycles and Left-Ray Crossings]
+\label{def:grid}
+Identify each $p = (u, v) \in \Z^2$ with $\operatorname{gridToC}(p) = u + v i \in \C$ (\code{gridToC}).
+\begin{itemize}
+  \item Two points $p, q \in \Z^2$ are \emph{grid-adjacent} (\code{gridAdj}) if $|p_1 - q_1| + |p_2 - q_2| = 1$.
+  \item The closed segment between $p$ and $q$ is $\operatorname{seg}(p, q) = \{(1 - t)p + t q : t \in [0, 1]\}$ (\code{gridSegC}).
+  \item For a list $L = [p_0, \dots, p_{m-1}]$ of vertices in $\Z^2$, let $\operatorname{next}(i) = (i + 1) \bmod m$ (\code{nextIdx}) and define its geometric trace (\code{gridCycleTrace}) by
+  \[
+    \trace(L) = \bigcup_{i=0}^{m-1} \operatorname{seg}\bigl(p_i, p_{\operatorname{next}(i)}\bigr) \subseteq \C.
+  \]
+  \item A grid edge $(p, q)$ \emph{crosses the left ray} $R_- = \{(t, \tfrac{1}{2}) : t < 1\}$ (\code{crossesLeftRay}) if $p_1 = q_1 < 1$ and $\{p_2, q_2\} = \{0, 1\}$.
+\end{itemize}
+\end{definition}
+
+For each $(i, j) \in \Z^2$, let $r_j = j \bmod 2 \in \{0, 1\}$ (using Euclidean remainder \texttt{\small Int.emod j 2}) and define the closed $2 \times 1$ brick
+\[
+  B(i, j) = [2i + r_j,\; 2i + r_j + 2] \times [j,\; j + 1] \subseteq \R^2,
+\]
+whose center is $c(i, j) = (2i + r_j + 1,\; j + \tfrac{1}{2})$. Notice that $c(0, 0) = (1, \tfrac{1}{2}) = z_0$.
+
+\begin{theorem}[Brick-Wall Boundary Cycle, \code{brick_wall_cycle_exists}]
+\label{thm:brickwall}
+Let $F_1 \subseteq \C$ be compact with $z_0 = 1 + \tfrac{1}{2}i \in F_1$, and let $F_2 \subseteq \C$ be closed such that $\|p - q\| \ge 10$ for all $p \in F_1$ and $q \in F_2$. Then there exists a list $L = [p_0, \dots, p_{m-1}]$ in $\Z^2$ such that:
+\begin{enumerate}
+  \item $m \ge 3$, $L$ has no duplicate vertices (\texttt{\small L.Nodup}), and $\operatorname{gridAdj}(p_i, p_{\operatorname{next}(i)})$ for all $i$;
+  \item $\trace(L) \cap (F_1 \cup F_2) = \emptyset$;
+  \item the number of indices $i \in \{0, \dots, m-1\}$ for which $(p_i, p_{\operatorname{next}(i)})$ crosses $R_-$ is \emph{odd}.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.80, >=Stealth]
+  % Left panel: 2-sphere S^2 with equatorial belt of open disks
+  \begin{scope}[shift={(-5.95, 1.55)}]
+    \draw[thick, fill=blue!4] (0,0) circle (1.72);
+    % Open disk belt (overlapping translucent caps)
+    \fill[teal!22, opacity=0.85]
+      (-1.70, 0.28) .. controls (-0.8, 0.56) and (0.8, 0.56) .. (1.70, 0.28)
+      arc[start angle=9.4, end angle=-9.4, radius=1.72]
+      .. controls (0.8, -0.56) and (-0.8, -0.56) .. (-1.70, -0.28)
+      arc[start angle=189.4, end angle=170.6, radius=1.72] -- cycle;
+    % Individual cap outlines
+    \draw[teal!70!black, densely dashed] (-1.02, 0.05) ellipse (0.64 and 0.40);
+    \draw[teal!70!black, densely dashed] (0.0, 0.10) ellipse (0.72 and 0.40);
+    \draw[teal!70!black, densely dashed] (1.02, 0.05) ellipse (0.64 and 0.40);
+    % Separating Jordan curve C inside U
+    \draw[red!80!black, very thick]
+      (-1.71, 0.0) .. controls (-0.75, -0.20) and (0.75, -0.20) .. (1.71, 0.0);
+    \draw[red!80!black, thick, dotted]
+      (-1.71, 0.0) .. controls (-0.75, 0.20) and (0.75, 0.20) .. (1.71, 0.0);
+    % Poles x and y
+    \fill[blue!75!black] (0, 1.18) circle (2.2pt) node[below=2pt, font=\small] {$x \in K_1$};
+    \fill[black] (0, -1.72) circle (2.2pt) node[below=2pt, font=\small] {$y \in K_2$};
+    \node[font=\footnotesize, teal!60!black] at (0.0, -1.00) {$U = \bigcup_i \Int(D_i)$};
+    \node[font=\footnotesize, red!80!black] at (0.98, -0.42) {$C \subset U$};
+    \node[font=\small\bfseries] at (0, 2.25) {(a) $2$-Sphere $S^2$};
+  \end{scope}
+
+  % Arrow from S^2 to C (positioned high enough to stay completely clear of R_-)
+  \draw[->, thick, blue!60!black] (-3.85, 2.05) -- node[above=1pt, font=\footnotesize] {$\psi \circ \varphi$} node[below=1pt, font=\scriptsize] {$S^2 \setminus \{y\} \xrightarrow{\sim} \C$} (-2.15, 2.05);
+
+  % Right panel: Staggered 2x1 brick wall in C
+  \begin{scope}[shift={(-0.15, 0.0)}, scale=0.80]
+    % Background staggered bricks (rows j = -1, 0, 1, 2)
+    \foreach \x in {-1, 1, 3, 5} {
+      \draw[gray!45, thin] (\x, -0.5) rectangle (\x+2, 0.5);
+    }
+    \foreach \x in {-2, 0, 2, 4, 6} {
+      \draw[gray!45, thin] (\x, 0.5) rectangle (\x+2, 1.5);
+    }
+    \foreach \x in {-1, 1, 3, 5} {
+      \draw[gray!45, thin] (\x, 1.5) rectangle (\x+2, 2.5);
+    }
+    \foreach \x in {-2, 0, 2, 4, 6} {
+      \draw[gray!45, thin] (\x, 2.5) rectangle (\x+2, 3.5);
+    }
+
+    % Shaded brick set S
+    \fill[blue!14] (0, 0.5) rectangle (4, 1.5);
+    \fill[blue!14] (1, 1.5) rectangle (5, 2.5);
+    \fill[blue!14] (2, 2.5) rectangle (4, 3.5);
+
+    % Internal brick edges of S
+    \draw[blue!40!gray, thin] (2, 0.5) -- (2, 1.5);
+    \draw[blue!40!gray, thin] (1, 1.5) -- (4, 1.5);
+    \draw[blue!40!gray, thin] (3, 1.5) -- (3, 2.5);
+    \draw[blue!40!gray, thin] (2, 2.5) -- (4, 2.5);
+
+    % Left horizontal ray R_- = {(t, 1/2) | t < 1}
+    \draw[orange!85!black, thick, dashed] (-2.1, 1.0) -- (1.0, 1.0);
+    \node[font=\scriptsize, orange!80!black, above=1pt] at (-1.25, 1.02) {$R_-$};
+
+    % Oriented boundary cycle L = ∂S (CCW, S on left)
+    \draw[red!80!black, very thick,
+      postaction={decorate},
+      decoration={markings,
+        mark=at position 0.12 with {\arrow{Stealth[length=5pt]}},
+        mark=at position 0.35 with {\arrow{Stealth[length=5pt]}},
+        mark=at position 0.62 with {\arrow{Stealth[length=5pt]}},
+        mark=at position 0.88 with {\arrow{Stealth[length=5pt]}}}]
+      (0, 0.5) -- (4, 0.5) -- (4, 1.5) -- (5, 1.5) -- (5, 2.5) -- (4, 2.5) -- (4, 3.5) -- (2, 3.5) -- (2, 2.5) -- (1, 2.5) -- (1, 1.5) -- (0, 1.5) -- cycle;
+
+    % Highlight crossing edge on R_-
+    \fill[orange!90!black] (0, 1.0) circle (2.8pt);
+    \node[font=\scriptsize, orange!80!black, below=2pt] at (-1.05, 0.92) {odd crossing};
+
+    % Compact set F_1 inside S containing z_0 = (1, 1/2)
+    \fill[blue!65!black, opacity=0.35] (1.0, 1.0) .. controls (1.9, 0.85) and (2.8, 1.35) .. (3.2, 2.15)
+      .. controls (3.35, 2.6) and (2.6, 2.75) .. (2.1, 2.1)
+      .. controls (1.55, 1.5) and (0.85, 1.25) .. (1.0, 1.0);
+    \fill[blue!85!black] (1.0, 1.0) circle (2.4pt) node[below right=-1pt, font=\scriptsize] {$z_0$};
+    \node[font=\footnotesize, blue!75!black] at (2.8, 2.05) {$F_1$};
+
+    % F_2 outside at distance >= 10
+    \draw[black!75, thick, fill=gray!20, rounded corners=4pt] (6.3, 0.1) rectangle (7.9, 3.3);
+    \node[font=\footnotesize, align=center] at (7.1, 1.7) {$F_2$\\[-1pt]{\scriptsize ($\ge 10$)}};
+
+    % Trivalent vertex callout
+    \fill[red!80!black] (4, 1.5) circle (2.2pt);
+    \node[font=\scriptsize, align=center] at (3.0, -0.95) {Every lattice vertex has brick-degree $3$ $\implies$ $\deg_{\mathrm{in}} = \deg_{\mathrm{out}} \in \{0,1\}$};
+    \node[font=\small\bfseries] at (2.8, 4.15) {(b) Staggered $2 \times 1$ Brick-Wall Boundary $\partial S \subset \C$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric mechanism of the proof. (a)~A finite union of open disks $U \subseteq S^2$ separates $x \in K_1$ from $y \in K_2$; stereographic projection from $y$ and affine scaling map $K_1, K_2 \setminus \{y\}$ to $F_1 \ni z_0$ and $F_2$ at distance $\ge 10$. (b)~The staggered $2 \times 1$ brick neighborhood $S$ of $F_1$ has a trivalent lattice boundary $\partial S$ decomposing into disjoint simple cycles disjoint from $F_1 \cup F_2$; odd crossing parity with the left ray $R_-$ selects a separating Jordan cycle $L$ whose pullback $C \subset U$ separates $x$ and $y$ on $S^2$.}
+\label{fig:brickwall}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:brickwall}]
+We follow the exact six-step construction formalized in \code{brick_wall_cycle_exists}.
+
+\emph{Step 1: Finite brick neighborhood $S$.}
+Since $F_1$ is compact, $F_1 \subseteq \overline{B}(0, R)$ for some $R \ge 0$. Set $M = \lceil \max(R, 0) \rceil$ and $B = M + 4$. Define the finite set of bricks $S \subseteq [-B, B]^2 \cap \Z^2$ by
+\[
+  b = (i, j) \in S \iff \exists z \in F_1,\quad |z_{\mathrm{re}} - (2i + r_j + 1)| \le 2 \;\wedge\; |z_{\mathrm{im}} - (j + \tfrac{1}{2})| \le 2.
+\]
+Every brick satisfying the right-hand condition automatically lies in $[-B, B]^2$, and $(0, 0) \in S$ since $z_0 = (1, \tfrac{1}{2}) \in F_1$ coincides with $c(0, 0)$.
+
+\emph{Step 2: Oriented boundary relation \code{dirEdge}.}
+For unit-adjacent lattice points $p = (u, v)$ and $q$, define $\operatorname{dirEdge}(p, q)$ to hold whenever the segment $[p, q]$ lies on the brick-wall skeleton with a brick of $S$ on its left and a brick of $S^c$ on its right:
+\begin{itemize}
+  \item $q = (u+1, v)$: upper brick $((u - r_v)/2, v) \in S$ and lower brick $((u - r_{v-1})/2, v-1) \notin S$;
+  \item $q = (u-1, v)$: lower brick $((u - 1 - r_{v-1})/2, v-1) \in S$ and upper brick $((u - 1 - r_v)/2, v) \notin S$;
+  \item $q = (u, v+1)$ with $(u+v) \equiv 0 \pmod 2$: left brick $((u - r_v)/2 - 1, v) \in S$ and right brick $((u - r_v)/2, v) \notin S$;
+  \item $q = (u, v-1)$ with $(u+v) \equiv 1 \pmod 2$: right brick $((u - r_{v-1})/2, v-1) \in S$ and left brick $((u - r_{v-1})/2 - 1, v-1) \notin S$.
+\end{itemize}
+At every lattice vertex $p = (u, v)$, exactly three bricks meet at $p$ (two above and one below when $u + v$ is even; one above and two below when $u + v$ is odd). Checking the $2^3 = 8$ membership combinations in each parity class ($16$ local cases in total) immediately gives:
+\begin{itemize}
+  \item $\operatorname{dirEdge}(p, q) \implies \operatorname{gridAdj}(p, q) \wedge p \neq q \wedge \neg\operatorname{dirEdge}(q, p)$;
+  \item unique successor and unique predecessor: $\deg_{\mathrm{out}}(p) = \deg_{\mathrm{in}}(p) \in \{0, 1\}$.
+\end{itemize}
+
+\emph{Step 3: Boundary vertex bijection.}
+Let $V$ be the finite set of vertices $p \in \Z^2$ having an outgoing \code{dirEdge} (bounded inside the union of $[2i, 2i+3] \times [j, j+1]$ over $(i, j) \in S$). Define \code{nextStep} and \code{prevStep} as the unique outgoing and incoming neighbors on $V$. Then $\operatorname{nextStep} : V \to V$ is a bijection with inverse \code{prevStep}, satisfying $\operatorname{nextStep}(p) \neq p$ and $\operatorname{nextStep}(\operatorname{nextStep}(p)) \neq p$ for all $p \in V$ (no $1$-cycles or $2$-cycles).
+
+\emph{Step 4: Disjointness from $F_1 \cup F_2$.}
+Every segment $\operatorname{seg}(p, q)$ with $\operatorname{dirEdge}(p, q)$ is contained in both an incident brick $b_1 \in S$ and an incident brick $b_2 \notin S$. Any point $z \in \operatorname{seg}(p, q)$ stays within coordinatewise distance $(1, \tfrac{1}{2})$ of both brick centers $c(b_1)$ and $c(b_2)$.
+\begin{itemize}
+  \item If $z \in F_1$, then $\|z - c(b_2)\|_\infty \le 1 \le 2$ would force $b_2 \in S$, contradiction.
+  \item If $z \in F_2$, since $b_1 \in S$ there exists $w \in F_1$ with $\|w - c(b_1)\|_\infty \le 2$. By the triangle inequality, $|(w - z)_{\mathrm{re}}| \le 2 + 1 = 3$ and $|(w - z)_{\mathrm{im}}| \le 2 + \tfrac{1}{2} \le 3$, whence
+  \[
+    \|w - z\|^2 = (w - z)_{\mathrm{re}}^2 + (w - z)_{\mathrm{im}}^2 \le 9 + 9 = 18 < 100 \le \|w - z\|^2,
+  \]
+  contradicting $\dist(F_1, F_2) \ge 10$.
+\end{itemize}
+Thus every directed boundary edge is disjoint from $F_1 \cup F_2$.
+
+\emph{Step 5: Odd total left-ray crossing count.}
+Set $N = B + 2$ and define $f_{\mathrm{Bool}}(m) = \mathbf{1}_{(-N + m,\, 0) \in S}$ for $m \in \{0, \dots, N\}$. Since $-N < -B$, $(-N, 0) \notin S$, whereas $(0, 0) \in S$, so $f_{\mathrm{Bool}}(0) = \mathrm{false} \neq \mathrm{true} = f_{\mathrm{Bool}}(N)$. By induction on $N$, the number of flips $|\{m < N : f_{\mathrm{Bool}}(m) \neq f_{\mathrm{Bool}}(m+1)\}|$ is odd (\code{hFlips_odd}). Each flip at $k = -N + m + 1 \le 0$ corresponds bijectively to a unique vertical boundary edge $(2k, 0) \to (2k, 1)$ (if $(k-1,0) \in S$) or $(2k, 1) \to (2k, 0)$ (if $(k,0) \in S$) crossing $R_- = \{(t, \tfrac{1}{2}) : t < 1\}$. Conversely, every directed edge $(p, \operatorname{nextStep}(p))$ with $p \in V$ satisfying \code{crossesLeftRay} has even $x$-coordinate $u = 2k \le 0$ and arises from such a flip. Hence $|\{p \in V : \operatorname{crossesLeftRay}(p, \operatorname{nextStep}(p))\}|$ is odd.
+
+\emph{Step 6: Cycle extraction.}
+By strong induction on $|A|$ for any invariant subset $A \subseteq V$ with odd crossing count (\code{hExtractGen}): pick $v_0 \in A$ and let $k \ge 3$ be its least positive orbit period under \code{nextStep}. The simple cycle $L = [v_0, \operatorname{nextStep}(v_0), \dots, \operatorname{nextStep}^{k-1}(v_0)]$ has length $k \ge 3$ and no duplicates. If $L$ has an odd crossing count, we are done; otherwise $A \setminus L$ is an invariant strictly smaller subset with odd crossing count, and induction terminates with the required simple cycle $L$.
+\end{proof}
+
+\section{Piecewise-Linear Jordan Parameterization}
+\label{sec:jordan}
+
+Next we upgrade the combinatorial grid cycle $L$ into a genuine topological Jordan curve in $\C$.
+
+\begin{proposition}[Grid Cycle as Jordan Curve, \code{gridCycle_isJordanCurve}]
+\label{prop:jordan}
+Let $L = [p_0, \dots, p_{n-1}]$ be a duplicate-free list in $\Z^2$ with $n \ge 3$ and $\operatorname{gridAdj}(p_i, p_{\operatorname{next}(i)})$ for all $i$. Then there exists a continuous injective map $\gamma_{\C} : \Sbb^1 \to \C$ with $\operatorname{range}(\gamma_{\C}) = \trace(L)$.
+\end{proposition}
+
+\begin{proof}
+Let $v_i = \operatorname{gridToC}(p_i) \in \C$ and define $\operatorname{clamp}_{0,1}(t) = \max(0, \min(1, t))$. Consider the continuous piecewise-linear map $f : \R \to \C$ given by
+\[
+  f(x) = v_0 + \sum_{i=0}^{n-1} \operatorname{clamp}_{0,1}(x - i)\,(v_{\operatorname{next}(i)} - v_i).
+\]
+Because $\operatorname{next}$ is a bijection on $\Z/n\Z$, the telescopic sum $\sum_{i=0}^{n-1} (v_{\operatorname{next}(i)} - v_i)$ vanishes, yielding $f(0) = v_0 = f(n)$. On each unit interval $[k, k+1]$ ($0 \le k < n$), all terms with $i < k$ evaluate to $1$ and all terms with $i > k$ evaluate to $0$, so by prefix induction
+\[
+  f(x) = (1 - r) v_k + r v_{\operatorname{next}(k)}, \qquad r = x - k \in [0, 1].
+\]
+
+To prove that $f$ is injective on $[0, n)$, suppose $f(x) = f(x')$ for $x, x' \in [0, n)$, and write $x = k + r$, $x' = k' + r'$ with $k = \lfloor x \rfloor, k' = \lfloor x' \rfloor \in \{0, \dots, n-1\}$ and $r, r' \in [0, 1)$.
+\begin{enumerate}
+  \item \emph{$r = r' = 0$:} Then $v_k = v_{k'}$, so $p_k = p_{k'}$; \texttt{\small L.Nodup} forces $k = k'$ and $x = x'$.
+  \item \emph{Exactly one of $r, r'$ is $0$:} Say $r = 0 < r' < 1$. Then $f(x) = v_k$ has both coordinates in $\Z$, whereas on the unit grid edge $(p_{k'}, p_{\operatorname{next}(k')})$ the varying coordinate $(1 - r') a + r' b$ with $|a - b| = 1$ lies strictly between consecutive integers and cannot be an integer, a contradiction.
+  \item \emph{$0 < r, r' < 1$:} Each open grid edge has exactly one integer coordinate and one strictly non-integer coordinate, so the two edges must have the same orientation (both vertical or both horizontal) and share the same constant coordinate. On the varying coordinate, $(1 - r)a + rb = (1 - r')a' + r'b'$ with $|a-b| = |a'-b'| = 1$ forces either $(a, b, r) = (a', b', r')$ (giving $p_k = p_{k'}$, hence $k = k'$ and $x = x'$) or $(a, b) = (b', a')$. In the reversed-edge case, $p_k = p_{\operatorname{next}(k')}$ and $p_{\operatorname{next}(k)} = p_{k'}$, so \texttt{\small L.Nodup} gives $k = \operatorname{next}(k')$ and $\operatorname{next}(k) = k'$, i.e., $\operatorname{next}(\operatorname{next}(k')) = k'$, impossible since $n \ge 3$.
+\end{enumerate}
+
+Since $f(0) = f(n)$ and $f$ is continuous and injective on $[0, n)$, Mathlib's quotient lift \code{AddCircle.liftIco} produces a continuous injection $F : \R / n\Z \to \C$ with $\operatorname{range}(F) = \trace(L)$. Composing $F$ with the inverse of the standard homeomorphism \code{AddCircle.homeomorphCircle} ($\R / n\Z \simeq \Sbb^1$) gives the desired continuous injection $\gamma_{\C} : \Sbb^1 \to \C$.
+\end{proof}
+
+\section{Argument-Sum Winding Number and Global Separation on $S^2$}
+\label{sec:winding}
+
+To prove that the cycle $L$ separates $z_0$ from infinity in $\C$---and hence separates $x$ from $y$ on $S^2$---we construct an explicit integer-valued winding number using only Mathlib's principal argument $\Arg : \C \to (-\pi, \pi]$ (\code{Complex.arg}), avoiding contour integration and homotopy lifting altogether.
+
+\begin{theorem}[Winding Separation, \code{gridCycle_winding_separates}]
+\label{thm:winding}
+Let $L = [p_0, \dots, p_{n-1}]$ be a simple grid cycle of length $n \ge 3$ such that $z_0 = 1 + \tfrac{1}{2}i \notin \trace(L)$ and the number of edges of $L$ crossing $R_-$ is odd. Then there exists a function $w : \C \to \Z$ such that:
+\begin{enumerate}
+  \item $w$ is continuous (equivalently, locally constant) on $\C \setminus \trace(L)$;
+  \item $w(z_0) \neq 0$;
+  \item there exists $R \in \R$ such that $w(z) = 0$ whenever $\|z\| > R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $v_i = \operatorname{gridToC}(p_i)$ and, for $z \in \C$, define the edge ratio $q_i(z) = (v_{\operatorname{next}(i)} - z) / (v_i - z)$, the real argument sum
+\[
+  W(z) = \sum_{i=0}^{n-1} \Arg\bigl(q_i(z)\bigr),
+\]
+and its rounded integer winding number $w(z) = \lfloor W(z)/(2\pi) + \tfrac{1}{2} \rfloor \in \Z$.
+
+\emph{1. Slit-plane membership and integrality.}
+For $z \notin \trace(L)$, clearly $v_i - z \neq 0$. Moreover, $q_i(z)$ belongs to the slit plane $\C \setminus (-\infty, 0]$ (\code{Complex.slitPlane}): if $q_i(z) = -r$ with $r \ge 0$, then $v_{\operatorname{next}(i)} - z = -r(v_i - z)$, giving the convex combination $z = \frac{r}{1+r} v_i + \frac{1}{1+r} v_{\operatorname{next}(i)} \in \operatorname{seg}(p_i, p_{\operatorname{next}(i)}) \subseteq \trace(L)$, contradiction.
+
+Using $\exp(i \Arg(u)) = u / \|u\|$ for $u \neq 0$, setting $u_i = (v_i - z) / \|v_i - z\|$ yields
+\[
+  \exp\bigl(i W(z)\bigr) = \prod_{i=0}^{n-1} \exp\bigl(i \Arg(q_i(z))\bigr) = \prod_{i=0}^{n-1} \frac{u_{\operatorname{next}(i)}}{u_i} = 1
+\]
+by cyclic telescoping. Hence $W(z) = 2\pi m$ for some $m \in \Z$, which implies $w(z) = m$ and $W(z) = 2\pi w(z)$.
+
+\emph{2. Local constancy on $\C \setminus \trace(L)$.}
+Because \code{Complex.arg} is continuous on \code{Complex.slitPlane}, $W$ is continuous at every $z \notin \trace(L)$. Choosing $\delta > 0$ so that $|W(z') - W(z)| < \pi$ on $B(z, \delta) \cap (\trace(L))^c$ forces $2\pi |w(z') - w(z)| < \pi$, hence $|w(z') - w(z)| < \tfrac{1}{2}$, so $w(z') = w(z)$ on a neighborhood of $z$. Thus $w$ is continuous on $(\trace(L))^c$ into discrete $\Z$.
+
+\emph{3. Far-field vanishing.}
+Since $\Arg$ is continuous at $1 \in \C \setminus (-\infty, 0]$ with $\Arg(1) = 0$, choose $\delta > 0$ such that $\|u - 1\| < \delta \implies |\Arg(u)| < \pi / n$. Let $M = \sum_{i=0}^{n-1} \|v_i\|$ and $R = M + (2M + 1)/\delta$. For $\|z\| > R$, every edge satisfies $\|v_{\operatorname{next}(i)} - v_i\| \le 2M$ and $\|v_i - z\| \ge \|z\| - \|v_i\| > (2M+1)/\delta$, so $\|q_i(z) - 1\| = \|v_{\operatorname{next}(i)} - v_i\| / \|v_i - z\| < \delta$. Therefore $|W(z)| \le \sum_{i=0}^{n-1} |\Arg(q_i(z))| < n \cdot (\pi / n) = \pi$, forcing $w(z) = 0$.
+
+\emph{4. Odd parity at $z_0$.}
+Let $a_i = v_i - z_0$, $\theta_i = \Arg(a_i)$, and define the branch-cut defect
+\[
+  \Delta_i = \Arg\bigl(q_i(z_0)\bigr) - (\theta_{\operatorname{next}(i)} - \theta_i).
+\]
+Since $\exp(i \Delta_i) = 1$, there exists $k_i \in \Z$ with $\Delta_i = 2\pi k_i$. Because $\sum_{i=0}^{n-1}(\theta_{\operatorname{next}(i)} - \theta_i) = 0$, we have $W(z_0) = 2\pi \sum_{i=0}^{n-1} k_i$, hence $w(z_0) = \sum_{i=0}^{n-1} k_i$. Note that $\operatorname{Im}(a_i) = p_{i,2} - \tfrac{1}{2} \neq 0$ for every integer vertex $p_i$, so $\theta_i \in (-\pi, \pi)$ and $\Arg(q_i(z_0)) \in (-\pi, \pi)$. In particular, whenever $|\theta_{\operatorname{next}(i)} - \theta_i| < \pi$, we have $|2\pi k_i| = |\Delta_i| < 2\pi$, forcing $k_i = 0$.
+
+We evaluate $k_i$ by splitting on the signs of $\operatorname{Im}(a_i)$ and $\operatorname{Im}(a_{\operatorname{next}(i)})$ (equivalently $p_{i,2} \ge 1$ vs.\ $p_{i,2} \le 0$):
+\begin{itemize}
+  \item \emph{Both $\ge 1$ (or both $\le 0$):} Both angles lie in $[0, \pi)$ (resp.\ $(-\pi, 0)$), so $|\theta_{\operatorname{next}(i)} - \theta_i| < \pi$, giving $k_i = 0$; also $\neg\operatorname{crossesLeftRay}(p_i, p_{\operatorname{next}(i)})$.
+  \item \emph{Opposite signs:} Grid adjacency forces $p_{i,1} = p_{\operatorname{next}(i), 1}$ and $\{p_{i,2}, p_{\operatorname{next}(i),2}\} = \{0, 1\}$. The case $p_{i,1} = 1$ is impossible because the midpoint of the vertical segment would be $z_0 \in \trace(L)$.
+  \begin{itemize}
+    \item If $p_{i,1} \ge 2$, both points lie in the open right half-plane $\operatorname{Re} > 0$, so $|\theta_i|, |\theta_{\operatorname{next}(i)}| < \pi/2$, whence $|\theta_{\operatorname{next}(i)} - \theta_i| < \pi$ and $k_i = 0$ (no left-ray crossing).
+    \item If $p_{i,1} \le 0$ and $(p_{i,2}, p_{\operatorname{next}(i),2}) = (1, 0)$, then $\theta_i \in (\pi/2, \pi)$ and $\theta_{\operatorname{next}(i)} \in (-\pi, -\pi/2)$, so $\theta_{\operatorname{next}(i)} - \theta_i \in (-2\pi, -\pi)$ and $\Delta_i \in (0, 3\pi)$, forcing $k_i = +1$.
+    \item If $p_{i,1} \le 0$ and $(p_{i,2}, p_{\operatorname{next}(i),2}) = (0, 1)$, symmetrically $\Delta_i \in (-3\pi, 0)$, forcing $k_i = -1$.
+  \end{itemize}
+\end{itemize}
+In every case, $k_i \equiv \mathbf{1}_{\operatorname{crossesLeftRay}(p_i, p_{\operatorname{next}(i)})} \pmod 2$. Summing over $i = 0, \dots, n-1$ gives
+\[
+  w(z_0) = \sum_{i=0}^{n-1} k_i \equiv \bigl|\{i : \operatorname{crossesLeftRay}(p_i, p_{\operatorname{next}(i)})\}\bigr| \equiv 1 \pmod 2,
+\]
+so $w(z_0) \neq 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}, $(\Leftarrow)$, and Theorem~\ref{thm:main}]
+Combining Section~\ref{sec:reduction} with Theorems~\ref{thm:brickwall}, \ref{thm:winding} and Proposition~\ref{prop:jordan}, we obtain a continuous injection $\gamma_{\C} : \Sbb^1 \to \C$ with $\operatorname{range}(\gamma_{\C}) = \trace(L) \subseteq (F_1 \cup F_2)^c$, and a function $w : \C \to \Z$ continuous on $(\trace(L))^c$ with $w(z_0) \neq 0$ and $w(z) = 0$ for $\|z\| > R$.
+
+Pull the curve back to $S^2$ by defining
+\[
+  \gamma = \varphi^{-1} \circ \psi^{-1} \circ \gamma_{\C} : \Sbb^1 \longrightarrow S^2, \qquad C = \operatorname{range}(\gamma) \subseteq S^2.
+\]
+Since $\varphi^{-1}$, $\psi^{-1}$, and $\gamma_{\C}$ are continuous and injective, $C$ is a Jordan curve on $S^2$. For every $t \in \Sbb^1$, $\gamma_{\C}(t) \notin F_1 \cup F_2$ implies $\gamma(t) \notin K_1 \cup K_2 = U^c$, so $C \subseteq U$ and hence $x, y \notin C$.
+
+Define the spherical winding witness $W_{S^2} : S^2 \to \Z$ by
+\[
+  W_{S^2}(p) = \begin{cases} 0, & p = y, \\ w\bigl(\psi(\varphi(p))\bigr), & p \neq y. \end{cases}
+\]
+We verify that $W_{S^2}$ is continuous on $C^c$:
+\begin{itemize}
+  \item At $p = y$: let $R' = \max(R, 0)$ and $B = \varphi^{-1}(\psi^{-1}(\overline{B}_{\C}(0, R')))$. Since $B$ is compact in $S^2$ and $y \notin B$ (as $\operatorname{range}(\varphi^{-1}) = S^2 \setminus \{y\}$), $B^c$ is an open neighborhood of $y$ in $S^2$. For any $q \in B^c \setminus \{y\}$, we have $\|\psi(\varphi(q))\| > R' \ge R$, so $W_{S^2}(q) = w(\psi(\varphi(q))) = 0$. Hence $W_{S^2} \equiv 0$ on $B^c$, establishing continuity at $y$.
+  \item At $p \in C^c \setminus \{y\}$: we have $\psi(\varphi(p)) \notin \trace(L)$, which is closed as the compact image of $\gamma_{\C}$. Since $\varphi$, $\psi$, and $w$ are continuous at $p$, $\varphi(p)$, and $\psi(\varphi(p))$ respectively, $W_{S^2}$ is continuous at $p$.
+\end{itemize}
+Finally, $W_{S^2}(x) = w(\psi(\varphi(x))) = w(z_0) \neq 0 = W_{S^2}(y)$. If $x$ and $y$ lay in the same connected component $K = \operatorname{cc}_{C^c}(x)$ of $C^c$, then the continuous image $W_{S^2}(K)$ would be a connected subset of the discrete space $\Z$, hence a singleton, forcing $W_{S^2}(x) = W_{S^2}(y)$, a contradiction. Therefore $C \subseteq U$ is a Jordan curve separating $x$ and $y$, completing the proof of Theorem~\ref{thm:general}. Specializing to $U = \bigcup_{i=1}^n \Int(D_i)$ immediately yields Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Formal Verification, Independent Computational Replay, and Prior Art}
+\label{sec:verification}
+
+\paragraph{Lean~4 Kernel Verification.}
+The complete proof resides in a single self-contained Lean~4 file (\code{lean/mo-430056.lean}, $2{,}042$ lines, $106{,}432$ bytes) with SHA-256 digest
+\[
+  \texttt{\small 8aecc5273c224a7d5714ef31306417a83f5acc7f2d1acc5a4f7a2fd2ab0fef9c},
+\]
+paired verbatim with the formal statement module \code{lean/OMAStatements/S_mo_430056.lean} ($54$ lines, $2{,}430$ bytes, SHA-256 \code{2f82108153795513...}). The proof file comprises $6$ top-level lemmas/theorems, $7$ definitions, and $1$ decidability instance. It was compiled and kernel-checked under Lean~\code{v4.33.1}~\cite{moura2021lean4} and Mathlib~\cite{mathlib2020lean} (commit \code{0df444a3}) against \code{OMA.S_mo_430056.main} and submitted as PR~\#185781 to \code{lefttosolve2/open-math-agents}, with:
+\begin{itemize}
+  \item \textbf{Zero shortcuts:} Zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, or external oracles.
+  \item \textbf{Standard axioms only:} Strictly within Lean's foundational axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}).
+\end{itemize}
+Table~\ref{tab:traceability} provides exact line-level traceability between every mathematical component of this manuscript and the verified Lean~4 artifact.
+
+\begin{table}[ht]
+\centering
+\caption{Traceability map from manuscript objects and theorems to verified declarations in \code{lean/mo-430056.lean} and \code{lean/OMAStatements/S_mo_430056.lean}.}
+\label{tab:traceability}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.2cm}ll@{}}
+\toprule
+Manuscript Result / Object & Lean~4 Declaration & File (\code{.lean}) & Line \\
+\midrule
+Def.~\ref{def:setting} (Sphere \& disks) & \code{S2}, \code{Disk}, \code{IsClosedDisk} & \code{S_mo_430056} & 29--35 \\
+Def.~\ref{def:setting} (Curve \& separation) & \code{IsJordanCurve}, \code{Separates} & \code{S_mo_430056} & 39, 43 \\
+Target statement & \code{OMA.S_mo_430056.main} & \code{S_mo_430056} & 46 \\
+Def.~\ref{def:grid} (Grid primitives) & \code{gridToC}, \code{gridAdj}, \code{gridSegC}, \code{nextIdx}, \code{gridCycleTrace} & \code{mo-430056} & 8--24 \\
+Left-ray crossing predicate & \code{crossesLeftRay} & \code{mo-430056} & 28 \\
+Thm.~\ref{thm:brickwall} (Brick-wall cycle) & \code{brick_wall_cycle_exists} & \code{mo-430056} & 60 \\
+Prop.~\ref{prop:jordan} (Jordan curve) & \code{gridCycle_isJordanCurve} & \code{mo-430056} & 849 \\
+Thm.~\ref{thm:winding} (Winding number) & \code{gridCycle_winding_separates} & \code{mo-430056} & 1212 \\
+Planar chart $\R^2 \simeq \C$ & \code{e2HomeoC}, \code{fact_finrank_e3} & \code{mo-430056} & 1729, 1748 \\
+Lem.~\ref{lem:posdist} (Compact--closed gap) & \code{exists_pos_dist_compact_closed} & \code{mo-430056} & 1752 \\
+Thms.~\ref{thm:main} \&~\ref{thm:general} (Main proof) & \code{OMA.solution} & \code{mo-430056} & 1791 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent Computational Geometry Replay.}
+To provide independent validation of the geometric and combinatorial engine beyond the Lean~4 kernel, our stdlib-only Python verifier (\code{scripts/01_verify_independent.py}) executes three orthogonal checks sharing zero code with Lean:
+\begin{enumerate}
+  \item \textbf{Static Lean hygiene audit:} Confirms exact line/byte counts, SHA-256 digests, target signature match, and zero forbidden tokens.
+  \item \textbf{Exhaustive local trivalent parity check:} Directly evaluates the exact \code{dirEdge} predicate across all $16$ local brick-membership patterns ($8$ even-parity and $8$ odd-parity vertices), verifying $\deg_{\mathrm{in}} = \deg_{\mathrm{out}} \in \{0, 1\}$ and zero reversal edges in every case.
+  \item \textbf{End-to-end spherical multi-disk replay:} Tests $6$ concrete finite unions of open spherical caps on $S^2$ ($4$ separated, $2$ connected, summarized in Table~\ref{tab:replay}), implementing stereographic projection (max round-trip error $3.94 \times 10^{-16}$), affine normalization, staggered brick-wall boundary cycle extraction, argument-sum winding evaluation, and spherical pullback verification of $3{,}470$ sampled curve points strictly inside~$U$. Notice in particular the $10$-cap double-ring test \code{three_component_middle_to_north}, where $\partial S$ decomposes into $2$ disjoint boundary cycles ($702$ vertices total) and odd left-ray crossing parity automatically selects the unique separating outer cycle of length~$466$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Independent Python computational replay (\code{scripts/01_verify_independent.py}) across $6$ concrete finite unions of open spherical disks on $S^2$. For all $4$ separated cases, $w(z_0) = 1$, far-field $w = 0$, and all $3{,}470$ sampled spherical pullback points lie strictly inside $U$.}
+\label{tab:replay}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Configuration & Disks & Same? & $|S|$ & Cycles & Len. & Cross. & Pts $\in U$ \\
+\midrule
+\code{equatorial_4cap_belt} & 4 & No & 41 & 1 & 54 & 1 & 270 \\
+\code{tilted_6cap_ring} & 6 & No & 130 & 1 & 88 & 1 & 440 \\
+\code{nested_double_ring_10caps} & 10 & No & 110 & 1 & 86 & 1 & 430 \\
+\code{three_component_middle_to_north} & 10 & No & 1{,}926 & 2 & 466 & 1 & 2{,}330 \\
+\code{broken_ring_3caps_gap} & 3 & Yes & \multicolumn{5}{c}{Explicit $29$-vertex geodesic path verified in $U^c$} \\
+\code{two_disjoint_caps} & 2 & Yes & \multicolumn{5}{c}{Explicit $29$-vertex geodesic path verified in $U^c$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prior-Art Audit and Methodology Statement.}
+Prior to publication (December~3, 2026), an automated primary-source audit (\code{scripts/02_audit_prior_art.py}) queried: (i)~the upstream \code{lefttosolve2/open-math-agents} repository at commit \code{29f946d4efca}, confirming that \code{statements/mo-430056.lean} exists while \code{proofs/mo-430056.lean} is absent on \code{main}; (ii)~the live Left to Solve pending queue (\texttt{\small earliest: \{\}}, zero competing pending proof PRs); and (iii)~Zenodo, arXiv, and OpenAlex APIs, finding no prior formally verified Lean~4 proof of MathOverflow Question~430056. In the interest of full methodological transparency, AI-assisted formalization and proof-engineering tools were used during Lean~4 proof synthesis, independent verifier construction, and manuscript preparation; mathematical correctness rests solely on the machine-checked Lean~4 kernel proof and the reproducible companion repository archived openly at \url{https://github.com/h1neolzr7f/sphere-disk-complement-jordan}.
+
+\section{Concluding Remarks}
+\label{sec:conclusion}
+
+From the standpoint of formalizing planar and low-dimensional topology, two lessons emerge from this work. First, proving the strictly more general open-set separation theorem (Theorem~\ref{thm:general}) is \emph{simpler} to formalize than reasoning directly about intersections and boundary arcs of closed topological disks, because compactness of $U^c$ plus \v{S}ura-Bura immediately decouples the local geometry of the disks from the global separation problem. Second, replacing the standard $4$-valent square lattice with a trivalent staggered $2 \times 1$ brick-wall tiling eliminates boundary self-intersection ambiguities at the level of finite integer arithmetic, while principal-argument summation yields a locally constant winding number with zero contour-integration overhead. We anticipate that this trivalent brick-wall and argument-sum toolkit will serve as a lightweight, reusable building block for further formalizations in planar topology, including Janiszewski's theorem and polygonal approximations of planar continua in Mathlib.
+
+\section*{Acknowledgments}
+The authors thank Leon Staresinic for posing MathOverflow Question~430056~\cite{mo430056}, Sudharsan Rajendiran for the Lean~4 statement formalization \code{OMA.S_mo_430056.main}, and the Lean~4 and Mathlib communities~\cite{mathlib2020lean,moura2021lean4} for the open-source verification ecosystem.
+
+\begingroup
+\footnotesize
+\bibliographystyle{plain}
+\bibliography{refs}
+\endgroup
+
+\end{document}

@@ -1,14 +1,28 @@
 # A Formally Verified Elementary Proof of Jordan-Curve Separation for Complements of Open Disk Unions on the 2-Sphere
 
+[![Lean 4 Kernel CI](https://github.com/h1neolzr7f/sphere-disk-complement-jordan/actions/workflows/lean-verify.yml/badge.svg)](https://github.com/h1neolzr7f/sphere-disk-complement-jordan/actions/workflows/lean-verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770666.svg)](https://doi.org/10.5281/zenodo.24770666)
 [![License: CC BY 4.0 / MIT](https://img.shields.io/badge/License-CC%20BY%204.0%20%2F%20MIT-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blueviolet.svg)](lean/lean-toolchain)
-[![Kernel Hygiene](https://img.shields.io/badge/Axioms-Standard%20Only-brightgreen.svg)](reports/verification_report.json)
 
 **Authors:** `litangking` ([ORCID 0009-0004-8721-354X](https://orcid.org/0009-0004-8721-354X), corresponding: `dinglitangking@gmail.com`), `yv bian` ([ORCID 0009-0002-6149-1264](https://orcid.org/0009-0002-6149-1264)), `hanhai bei` ([ORCID 0009-0002-3372-995X](https://orcid.org/0009-0002-3372-995X)), `freeman` ([ORCID 0009-0004-0913-7297](https://orcid.org/0009-0004-0913-7297)), `12gg` ([ORCID 0009-0001-2046-7703](https://orcid.org/0009-0001-2046-7703)), `YAN SANG` ([ORCID 0009-0001-8935-8572](https://orcid.org/0009-0001-8935-8572)), `JKLORI` ([ORCID 0009-0003-8860-3972](https://orcid.org/0009-0003-8860-3972))  
-**Affiliation:** 理塘学术俱乐部  
-**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)  
+**Affiliation:** Litang Academic Club (理塘学术俱乐部)  
+**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)   · **Statement Audit:** [`DEVIATIONS.md`](DEVIATIONS.md)  
 **Problem Reference:** [MathOverflow Question 430056](https://mathoverflow.net/questions/430056) (posed by Leon Staresinic; Lean 4 statement `OMA.S_mo_430056.main` credited to Sudharsan Rajendiran; proof submitted as PR `#185781` in `lefttosolve2/open-math-agents`)
+
+## Formal Statement (Third-Party Frozen)
+
+From [`lean/OMAStatements/S_mo_430056.lean`](lean/OMAStatements/S_mo_430056.lean) (third-party frozen statement by `Sudharsan Rajendiran`; see [`DEVIATIONS.md`](DEVIATIONS.md)):
+
+```lean
+theorem main :
+    ∀ (n : ℕ) (D : Fin n → Set S2), (∀ i, IsClosedDisk (D i)) →
+      ∀ x y : S2, x ∉ (⋃ i, interior (D i)) → y ∉ (⋃ i, interior (D i)) →
+        (connectedComponentIn (⋃ i, interior (D i))ᶜ x =
+            connectedComponentIn (⋃ i, interior (D i))ᶜ y ↔
+          ¬ ∃ C : Set S2, IsJordanCurve C ∧ C ⊆ (⋃ i, interior (D i)) ∧ Separates C x y) := by
+  sorry
+```
 
 ## Main Result
 
@@ -28,8 +42,6 @@ Let $S^2 \subset \mathbb{R}^3$ be the unit 2-sphere, let $D_1, \dots, D_n \subse
 # 1. Run static Lean hygiene audit, 16-case local brick-wall parity audit, and 6-config S^2 computational replay
 python3 scripts/01_verify_independent.py lean/mo-430056.lean reports/verification_report.json
 
-# 2. Run automated Claim-Evidence, Lean-Traceability, and Zenodo 100-point Readiness Audit
-python3 scripts/03_review_harness.py .
 
 # 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
@@ -43,6 +55,12 @@ lake exe cache get
 lake build OMAStatements.S_mo_430056
 lake env lean mo-430056.lean
 ```
+
+## Scope & Methodology Disclosure
+
+- **Catalog Tier**: `formalization` (Substantial Formalization)
+- **Statement Fidelity**: Exact match to MathOverflow #430056 for finite unions of closed topological disks on S^2.
+- **AI Assistance & Trust Boundary**: Open-access Zenodo preprint (not yet peer-reviewed by a traditional journal). Proof exploration, Lean 4 formalization, and manuscript drafting involved AI-assisted workflows under human curation; mathematical correctness rests solely on the Lean 4.33.1 kernel check against the frozen third-party statement (`OMA.S_mo_430056.main`) running publicly in [`.github/workflows/lean-verify.yml`](.github/workflows/lean-verify.yml) and the independent Python replay script. See [`DEVIATIONS.md`](DEVIATIONS.md).
 
 ## Repository Layout
 
